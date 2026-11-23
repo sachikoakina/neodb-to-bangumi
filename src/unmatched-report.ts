@@ -99,6 +99,15 @@ const SHELF_ORDER: readonly string[] = ['wishlist', 'progress', 'complete', 'dro
  * 藏起来会让这类问题更难被发现。
  * 只影响 Job Summary 的排版（`<details>`），不改变任何数据。
  */
+/**
+ * 状态行前缀：四个不换行空格 + 树形拐角。
+ *
+ * GitHub 会把嵌套 `<details>` 的 summary 与父级渲染成同一缩进，读者看不出
+ * 「想看」属于「书籍」。用 HTML 实体补缩进（普通空格在 summary 里会被折叠），
+ * 再用 `└` 明确隶属关系；不依赖 CSS，任何渲染器都能保住这层视觉信息。
+ */
+const SHELF_INDENT = '&nbsp;&nbsp;&nbsp;&nbsp;└ ';
+
 const COLLAPSED_CATEGORIES: ReadonlySet<string> = new Set([
   'book',
   'movie',
@@ -355,11 +364,11 @@ export function renderUnmatchedSection(
             // `<summary>` 紧邻 `<details>`，其后留空行，内部 Markdown 才会渲染。
             lines.push('<details>');
             lines.push(
-              `<summary><b>${shelf.label}（${shelf.entries.length}）</b></summary>`,
+              `<summary><b>${SHELF_INDENT}${shelf.label}（${shelf.entries.length}）</b></summary>`,
             );
             lines.push('');
           } else {
-            lines.push(`${shelf.label}（${shelf.entries.length}）`);
+            lines.push(`${SHELF_INDENT}${shelf.label}（${shelf.entries.length}）`);
           }
           shelf.entries.forEach((entry, index) => {
             lines.push(renderEntryLine(entry, index + 1, meta.now, baseUrl));

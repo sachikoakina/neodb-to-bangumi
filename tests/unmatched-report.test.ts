@@ -120,9 +120,10 @@ describe('折叠（Job Summary 的 details）', () => {
     // 1 个分类 + 3 个书架
     expect(md.match(/<details>/g)).toHaveLength(4);
     expect(md.match(/<\/details>/g)).toHaveLength(4);
-    expect(md).toContain('<summary><b>想看（1）</b></summary>');
-    expect(md).toContain('<summary><b>在看（1）</b></summary>');
-    expect(md).toContain('<summary><b>看过（1）</b></summary>');
+    const indent = '&nbsp;&nbsp;&nbsp;&nbsp;└ ';
+    expect(md).toContain(`<summary><b>${indent}想看（1）</b></summary>`);
+    expect(md).toContain(`<summary><b>${indent}在看（1）</b></summary>`);
+    expect(md).toContain(`<summary><b>${indent}看过（1）</b></summary>`);
     // 顺序固定：想看 → 在看 → 看过
     expect(md.indexOf('想看（1）')).toBeLessThan(md.indexOf('在看（1）'));
     expect(md.indexOf('在看（1）')).toBeLessThan(md.indexOf('看过（1）'));
