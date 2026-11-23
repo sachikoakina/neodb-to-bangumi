@@ -346,12 +346,29 @@ export function renderUnmatchedSection(
         } else {
           lines.push(`**${category.label}（${category.count}）**`);
         }
-        for (const shelf of category.shelves) {
-          lines.push(`${shelf.label}（${shelf.entries.length}）`);
+        // 书架级折叠：一个分类下有多个状态时（书籍的想看/在看/看过），
+        // 每个状态各自成块；单书架分类保持纯文本行，避免多一层无意义点击。
+        const nestedShelves = category.shelves.length > 1;
+        category.shelves.forEach((shelf, shelfIndex) => {
+          if (nestedShelves) {
+            if (shelfIndex > 0) lines.push('');
+            // `<summary>` 紧邻 `<details>`，其后留空行，内部 Markdown 才会渲染。
+            lines.push('<details>');
+            lines.push(
+              `<summary><b>${shelf.label}（${shelf.entries.length}）</b></summary>`,
+            );
+            lines.push('');
+          } else {
+            lines.push(`${shelf.label}（${shelf.entries.length}）`);
+          }
           shelf.entries.forEach((entry, index) => {
             lines.push(renderEntryLine(entry, index + 1, meta.now, baseUrl));
           });
-        }
+          if (nestedShelves) {
+            lines.push('');
+            lines.push('</details>');
+          }
+        });
         if (collapsed) {
           lines.push('');
           lines.push('</details>');

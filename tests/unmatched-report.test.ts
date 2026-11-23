@@ -111,6 +111,34 @@ describe('折叠（Job Summary 的 details）', () => {
     expect(md).not.toContain('<details>');
   });
 
+  it('书籍有三个书架时，每个状态各自折叠一层', () => {
+    const md = render([
+      entry({ shelf: 'wishlist', neodbUuid: 'w1' }),
+      entry({ shelf: 'progress', neodbUuid: 'p1' }),
+      entry({ shelf: 'complete', neodbUuid: 'c1' }),
+    ]);
+    // 1 个分类 + 3 个书架
+    expect(md.match(/<details>/g)).toHaveLength(4);
+    expect(md.match(/<\/details>/g)).toHaveLength(4);
+    expect(md).toContain('<summary><b>想看（1）</b></summary>');
+    expect(md).toContain('<summary><b>在看（1）</b></summary>');
+    expect(md).toContain('<summary><b>看过（1）</b></summary>');
+    // 顺序固定：想看 → 在看 → 看过
+    expect(md.indexOf('想看（1）')).toBeLessThan(md.indexOf('在看（1）'));
+    expect(md.indexOf('在看（1）')).toBeLessThan(md.indexOf('看过（1）'));
+  });
+
+  it('单书架分类不加书架级折叠，避免多点一次', () => {
+    const md = render([
+      entry({ category: 'movie', itemUrl: 'https://neodb.social/movie/1' }),
+    ]);
+    expect(md.match(/<details>/g)).toHaveLength(1);
+    expect(md).toContain('<summary><b>电影（1）</b></summary>');
+    // 书架标签仍是纯文本行，没有嵌套 summary
+    expect(md).toContain('在看（1）');
+    expect(md).not.toContain('<summary><b>在看（1）</b></summary>');
+  });
+
   it('多个折叠分类各自闭合，标签成对', () => {
     const md = render([
       entry({ category: 'book' }),
