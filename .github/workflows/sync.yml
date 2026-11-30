@@ -96,10 +96,10 @@ jobs:
       SYNC_MATCH_AUDIT_FILE: ${{ vars.SYNC_MATCH_AUDIT_FILE || '.cache/match-audit.json' }}
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Use Node.js 24.x
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 24.x
           cache: npm
@@ -112,7 +112,7 @@ jobs:
 
       # 增量指纹：缓存条目不可变，键带 run id，前缀让最新一份被恢复。
       - name: Restore the incremental state
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v5
         with:
           path: .cache/sync-state.json
           key: sync-state-${{ github.run_id }}
@@ -123,7 +123,7 @@ jobs:
       # 只有全量参与；常规运行必须从头开始，否则会藏掉最新标记。
       - name: Restore the full-sync cursor
         if: inputs.full_sync
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v5
         with:
           path: .cache/full-sync-cursor.json
           key: full-sync-cursor-${{ github.run_id }}
@@ -132,7 +132,7 @@ jobs:
 
       # 待核对名单跨轮恢复：同一文件在上一轮基础上 upsert，firstSeenAt 才能保留。
       - name: Restore the review state
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v5
         with:
           path: .cache/unmatched.json
           key: review-state-${{ github.run_id }}
@@ -159,7 +159,7 @@ jobs:
       # 文件不存在时（dry-run 不写状态、认证中止提前返回）跳过，避免 cache save 再叠一条红。
       - name: Save the incremental state
         if: always() && !inputs.full_sync && hashFiles('.cache/sync-state.json') != ''
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v5
         with:
           path: .cache/sync-state.json
           key: sync-state-${{ github.run_id }}
@@ -167,7 +167,7 @@ jobs:
       # 全量游标同样无论成败都保存：中途被杀才有意义。
       - name: Save the full-sync cursor
         if: always() && inputs.full_sync && hashFiles('.cache/full-sync-cursor.json') != ''
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v5
         with:
           path: .cache/full-sync-cursor.json
           key: full-sync-cursor-${{ github.run_id }}
@@ -175,14 +175,14 @@ jobs:
       # 待核对名单：dry-run 不写文件，因此只在文件存在时保存，避免 cache save 失败。
       - name: Save the review state
         if: always() && !inputs.dry_run && hashFiles('.cache/unmatched.json') != ''
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v5
         with:
           path: .cache/unmatched.json
           key: review-state-${{ github.run_id }}
 
       - name: Upload the run report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: sync-report-${{ github.run_id }}-${{ steps.run_start.outputs.value }}
           path: |
@@ -198,7 +198,7 @@ jobs:
       # artifact 名只用 UTC 时间戳；90 天是公开仓库允许的上限。
       - name: Upload the review state
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: review-state-${{ github.run_id }}-${{ steps.run_start.outputs.value }}-stock
           path: |
