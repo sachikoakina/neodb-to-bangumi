@@ -9,6 +9,7 @@
  */
 import { absoluteNeodbUrl, DEFAULT_NEODB_BASE_URL } from './rules/neodb-display';
 import type { RemovedEntry, UnmatchedEntry, UnmatchedKind } from './sync-report';
+import type { NeodbCategory, ShelfType } from './types';
 
 export type UnmatchedShelfGroup = { label: string; entries: UnmatchedEntry[] };
 export type UnmatchedCategoryGroup = {
@@ -50,7 +51,7 @@ export type RenderUnmatchedMeta = {
   neodbBaseUrl?: string;
 };
 
-export const CATEGORY_LABELS: Readonly<Record<string, string>> = {
+const CATEGORY_LABELS: Readonly<Record<string, string>> = {
   book: '书籍',
   movie: '电影',
   tv: '电视剧',
@@ -58,14 +59,14 @@ export const CATEGORY_LABELS: Readonly<Record<string, string>> = {
   game: '游戏',
   podcast: '播客',
   performance: '舞台剧',
-};
+} satisfies Record<NeodbCategory, string>;
 
-export const SHELF_LABELS: Readonly<Record<string, string>> = {
+const SHELF_LABELS: Readonly<Record<string, string>> = {
   wishlist: '想看',
   progress: '在看',
   complete: '看过',
   dropped: '搁置',
-};
+} satisfies Record<ShelfType, string>;
 
 /** 移除原因的用户可读说明。 */
 export const REMOVAL_LABELS: Readonly<Record<RemovedEntry['cause'], string>> = {
@@ -118,12 +119,12 @@ const COLLAPSED_CATEGORIES: ReadonlySet<string> = new Set([
   'performance',
 ]);
 
-export function categoryLabel(category: string | undefined): string {
+function categoryLabel(category: string | undefined): string {
   if (!category) return UNKNOWN_CATEGORY;
   return CATEGORY_LABELS[category] ?? category;
 }
 
-export function shelfLabel(shelf: string | undefined): string {
+function shelfLabel(shelf: string | undefined): string {
   if (!shelf) return UNKNOWN_SHELF;
   return SHELF_LABELS[shelf] ?? shelf;
 }

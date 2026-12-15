@@ -15,7 +15,7 @@ import {
   neodbToken,
 } from './neodb-http';
 import { timeStage } from '../metrics';
-import type { NeodbItem, NeodbMe, NeodbPagedMark, ShelfType } from '../types';
+import type { NeodbItem, NeodbPagedMark, ShelfType } from '../types';
 
 /** GET /api/token —— 整轮运行前低成本校验凭据。 */
 export async function verifyNeodbToken(): Promise<boolean> {
@@ -32,25 +32,6 @@ export async function verifyNeodbToken(): Promise<boolean> {
       consola.error('NeoDB token 校验失败: ', neodbFailureCode(error));
     }
     return false;
-  }
-}
-
-/** GET /api/me —— 当前账号。 */
-export async function getNeodbMe(): Promise<NeodbMe | null> {
-  if (!neodbToken) {
-    return null;
-  }
-  try {
-    return (await neodbClient('api/me', {
-      headers: neodbAuthHeaders(),
-    }).json()) as NeodbMe;
-  } catch (error) {
-    if (error instanceof HTTPError && error.response.statusCode === 401) {
-      logNeodbUnauthorized();
-    } else {
-      consola.error('读取 NeoDB 账号失败: ', neodbFailureCode(error));
-    }
-    return null;
   }
 }
 

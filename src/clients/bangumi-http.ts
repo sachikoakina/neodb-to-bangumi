@@ -3,24 +3,18 @@
  *
  * Bangumi 要求带可识别的 UA 与真实链接；限流用固定小延迟规避。
  */
-import dotenv from 'dotenv';
 import got, { HTTPError } from 'got';
 import { consola } from 'consola';
 import { recordSleep } from '../metrics';
+import { bangumiRuntime } from '../sync-config';
 import { sleep } from '../utils';
-
-dotenv.config();
+import { buildRetryOptions } from './retry';
 
 /** `BANGUMI_ACCESS_TOKEN`；未设置时所有需鉴权的调用都会被跳过。 */
-export const bangumiToken = process.env.BANGUMI_ACCESS_TOKEN;
+export const bangumiToken = bangumiRuntime.token;
 
-const rawDelay = Number(process.env.BANGUMI_REQUEST_DELAY_MS);
-export const bangumiDelayMs =
-  Number.isFinite(rawDelay) && rawDelay >= 0 ? rawDelay : 400;
-
-export const bangumiUserAgent =
-  process.env.BANGUMI_USER_AGENT ||
-  'neodb-to-bangumi/1.0 (+https://github.com/sachikoakina/neodb-to-bangumi)';
+const bangumiDelayMs = bangumiRuntime.delayMs;
+const bangumiUserAgent = bangumiRuntime.userAgent;
 
 export const BGM_API = 'https://api.bgm.tv';
 
@@ -41,19 +35,7 @@ export function retriesMethod(method: string): boolean {
  */
 export const bangumiGot = got.extend({
   timeout: { request: 30000 },
-  retry: {
-    limit: 2,
-    methods: ['GET', 'PUT'],
-    statusCodes: [408, 429, 500, 502, 503, 504],
-    errorCodes: ['ETIMEDOUT', 'ECONNRESET', 'EPIPE', 'ENOTFOUND', 'EAI_AGAIN'],
-    calculateDelay: ({ attemptCount, error, computedValue }) => {
-      const retryAfter = Number(error?.response?.headers?.['retry-after']);
-      if (Number.isFinite(retryAfter) && retryAfter > 0) {
-        return retryAfter * 1000;
-      }
-      return Math.min(2 ** attemptCount * 500, 8000) || computedValue;
-    },
-  },
+  retry: buildRetryOptions(2, ['GET', 'PUT']),
 });
 
 export function authHeaders(): Record<string, string> {

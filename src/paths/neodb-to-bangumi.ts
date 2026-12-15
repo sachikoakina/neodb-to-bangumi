@@ -214,6 +214,36 @@ export type SyncRunResult = {
   cappedShelves: ShelfType[];
 };
 
+/** 凭据探测阶段的中止结果：统一返回形状，避免三处分支各抄一遍全部字段。 */
+function abortedRunResult(
+  aborted: 'neodb-auth' | 'bangumi-auth',
+  state: {
+    report: PathReport;
+    unmatched: UnmatchedEntry[];
+    truncatedShelves: ShelfType[];
+  },
+): SyncRunResult {
+  return {
+    aborted,
+    report: state.report,
+    writtenItems: [],
+    unmatched: state.unmatched,
+    unmatchedLive: [],
+    unmatchedAdded: [],
+    unmatchedRemoved: [],
+    unmatchedObserving: [],
+    unmatchedFrozen: [],
+    truncatedShelves: state.truncatedShelves,
+    matchAudit: [],
+    metrics: metricsSnapshot(),
+    stopReason: null,
+    stateReset: null,
+    quotaUsed: 0,
+    cappedShelves: [],
+    incrementalSkipped: 0,
+  };
+}
+
 export default async function runNeodbToBangumi(
   config: SyncConfig,
 ): Promise<SyncRunResult> {
@@ -226,70 +256,16 @@ export default async function runNeodbToBangumi(
   // ── 凭据探测：认证失败中止链路，不带病运行 ──
   if (!neodbToken || !(await verifyNeodbToken())) {
     consola.error('NeoDB 凭据不可用，链路中止。');
-    return {
-      aborted: 'neodb-auth',
-      report,
-      writtenItems: [],
-      unmatched,
-      unmatchedLive: [],
-      unmatchedAdded: [],
-      unmatchedRemoved: [],
-      unmatchedObserving: [],
-      unmatchedFrozen: [],
-      truncatedShelves,
-      matchAudit: [],
-      metrics: metricsSnapshot(),
-      stopReason: null,
-      stateReset: null,
-      quotaUsed: 0,
-      cappedShelves: [],
-      incrementalSkipped: 0,
-    };
+    return abortedRunResult('neodb-auth', { report, unmatched, truncatedShelves });
   }
   if (!bangumiToken) {
     consola.error('BANGUMI_ACCESS_TOKEN 未设置，链路中止。');
-    return {
-      aborted: 'bangumi-auth',
-      report,
-      writtenItems: [],
-      unmatched,
-      unmatchedLive: [],
-      unmatchedAdded: [],
-      unmatchedRemoved: [],
-      unmatchedObserving: [],
-      unmatchedFrozen: [],
-      truncatedShelves,
-      matchAudit: [],
-      metrics: metricsSnapshot(),
-      stopReason: null,
-      stateReset: null,
-      quotaUsed: 0,
-      cappedShelves: [],
-      incrementalSkipped: 0,
-    };
+    return abortedRunResult('bangumi-auth', { report, unmatched, truncatedShelves });
   }
   const me = await getBangumiMe();
   if (!me) {
     consola.error('无法确认 Bangumi 账号身份，链路中止。');
-    return {
-      aborted: 'bangumi-auth',
-      report,
-      writtenItems: [],
-      unmatched,
-      unmatchedLive: [],
-      unmatchedAdded: [],
-      unmatchedRemoved: [],
-      unmatchedObserving: [],
-      unmatchedFrozen: [],
-      truncatedShelves,
-      matchAudit: [],
-      metrics: metricsSnapshot(),
-      stopReason: null,
-      stateReset: null,
-      quotaUsed: 0,
-      cappedShelves: [],
-      incrementalSkipped: 0,
-    };
+    return abortedRunResult('bangumi-auth', { report, unmatched, truncatedShelves });
   }
 
   const stateLoad =
@@ -1290,7 +1266,7 @@ async function resolveItemDetail(
 // ─────────────────────────────────────────────────────────────────────────
 
 /** 分集进度失败原因：读取与写入分开，便于审计定位。 */
-export type EpisodeProgressFailureReason =
+type EpisodeProgressFailureReason =
   'episodes-read-failed' | 'episode-states-read-failed' | 'episode-write-failed';
 
 export type EpisodeProgressResult =

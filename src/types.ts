@@ -14,26 +14,30 @@ export const SHELF_TYPES: readonly ShelfType[] = [
   'dropped',
 ];
 
-/** NeoDB 目录分类。`podcast` 与 `performance` 在 Bangumi 没有对应类型。 */
-export type NeodbCategory =
-  'book' | 'movie' | 'tv' | 'music' | 'game' | 'podcast' | 'performance';
+/**
+ * NeoDB 目录分类（顺序即展示顺序）；`podcast` 与 `performance` 在 Bangumi
+ * 没有对应类型。白名单解析、展示标签与搜索类型映射都以此为准。
+ */
+export const NEODB_CATEGORIES = [
+  'book',
+  'movie',
+  'tv',
+  'music',
+  'game',
+  'podcast',
+  'performance',
+] as const;
 
-/** NeoDB 目录条目（书架列表内联版本 + 条目详情共用）。 */
+export type NeodbCategory = (typeof NEODB_CATEGORIES)[number];
+
+/** NeoDB 目录条目（书架列表内联版本 + 条目详情共用）；只声明实际被读取的字段。 */
 export type NeodbItem = {
-  id: string;
-  type: string;
   uuid: string;
   url: string;
   api_url: string;
   category: NeodbCategory | string;
-  parent_uuid: string | null;
   display_title: string;
   title: string;
-  brief: string;
-  description: string;
-  cover_image_url: string;
-  rating: number;
-  rating_count: number;
   localized_title?: { lang?: string; text?: string }[];
   /** 外链平台，已验证包含 bangumi / douban / imdb / tmdb。 */
   external_resources: { url: string }[];
@@ -62,13 +66,6 @@ export type NeodbPagedMark = {
   data: NeodbShelfMark[];
   pages: number;
   count: number;
-};
-
-/** GET /api/me —— 当前 NeoDB 账号。 */
-export type NeodbMe = {
-  username?: string;
-  display_name?: string;
-  url?: string;
 };
 
 /** Bangumi 条目类型：1 书籍，2 动画，3 音乐，4 游戏，6 真人。 */

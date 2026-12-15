@@ -22,7 +22,7 @@ export type TargetClaim = {
 };
 
 /** 身份置信度：外链是用户自己的选择，高于 ISBN（版次身份），再高于标题搜索。 */
-export const VIA_RANK: Record<ClaimVia, number> = {
+const VIA_RANK: Record<ClaimVia, number> = {
   link: 3,
   isbn: 2,
   title: 1,

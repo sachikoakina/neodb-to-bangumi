@@ -10,6 +10,7 @@ import { dirname } from 'node:path';
 import dotenv from 'dotenv';
 import { consola } from 'consola';
 import {
+  NEODB_CATEGORIES,
   SHELF_TYPES,
   type NeodbShelfMark,
   type ShelfType,
@@ -23,6 +24,31 @@ import type {
 } from './rules/neodb-bangumi-mapping';
 
 dotenv.config();
+
+/** 延迟配置的失败保护：负数视为非法，回落到默认值（与旧客户端逻辑一致）。 */
+function nonNegativeDelay(name: string, fallback: number): number {
+  const value = envNumber(name, fallback);
+  return value >= 0 ? value : fallback;
+}
+
+/**
+ * 传输层运行时配置：http 客户端与 `loadSyncConfig` 共用同一份解析结果，
+ * 避免同一环境变量在客户端与同步配置各自读取而产生不一致。
+ */
+export const neodbRuntime = {
+  token: process.env.NEODB_API_TOKEN || undefined,
+  baseUrl: envString('NEODB_BASE_URL', 'https://neodb.social'),
+  delayMs: nonNegativeDelay('NEODB_REQUEST_DELAY_MS', 300),
+};
+
+export const bangumiRuntime = {
+  token: process.env.BANGUMI_ACCESS_TOKEN || undefined,
+  userAgent: envString(
+    'BANGUMI_USER_AGENT',
+    'neodb-to-bangumi/1.0 (+https://github.com/sachikoakina/neodb-to-bangumi)',
+  ),
+  delayMs: nonNegativeDelay('BANGUMI_REQUEST_DELAY_MS', 400),
+};
 
 /** 本项目读取的全部环境变量名 —— verify-docs 以此与 .env.example 双向核对。 */
 export const ENV_KEYS: readonly string[] = [
@@ -61,15 +87,7 @@ export const ENV_KEYS: readonly string[] = [
   'SYNC_FAIL_ON_ITEM_ERRORS',
 ];
 
-const VALID_CATEGORIES: readonly string[] = [
-  'book',
-  'movie',
-  'tv',
-  'music',
-  'game',
-  'podcast',
-  'performance',
-];
+const VALID_CATEGORIES: readonly string[] = NEODB_CATEGORIES;
 
 export type CategoryAllowlist =
   | { mode: 'all' }
@@ -181,7 +199,6 @@ export type SyncConfig = {
   };
   bangumi: {
     token?: string;
-    userAgent: string;
     delayMs: number;
   };
   sync: {
@@ -237,18 +254,14 @@ export function loadSyncConfig(): SyncConfig {
   const maxPagesRaw = envNumber('NEODB_MAX_PAGES', 10);
   return {
     neodb: {
-      token: process.env.NEODB_API_TOKEN || undefined,
-      baseUrl: envString('NEODB_BASE_URL', 'https://neodb.social'),
-      delayMs: envNumber('NEODB_REQUEST_DELAY_MS', 300),
+      token: neodbRuntime.token,
+      baseUrl: neodbRuntime.baseUrl,
+      delayMs: neodbRuntime.delayMs,
       maxPages: maxPagesRaw >= 1 ? Math.floor(maxPagesRaw) : 10,
     },
     bangumi: {
-      token: process.env.BANGUMI_ACCESS_TOKEN || undefined,
-      userAgent: envString(
-        'BANGUMI_USER_AGENT',
-        'neodb-to-bangumi/1.0 (+https://github.com/sachikoakina/neodb-to-bangumi)',
-      ),
-      delayMs: envNumber('BANGUMI_REQUEST_DELAY_MS', 400),
+      token: bangumiRuntime.token,
+      delayMs: bangumiRuntime.delayMs,
     },
     sync: {
       dryRun: envEnabled('SYNC_DRY_RUN', false),

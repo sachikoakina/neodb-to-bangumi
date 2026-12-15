@@ -6,20 +6,12 @@ function mark(shelf: string, category: string, uuid = 'uuid-1'): NeodbShelfMark 
   return {
     shelf_type: shelf,
     item: {
-      id: 'item-1',
-      type: 'catalog',
       uuid,
       url: 'https://neodb.social/item/1',
       api_url: 'https://neodb.social/api/catalog/item/1',
       category,
-      parent_uuid: null,
       display_title: 'Title',
       title: 'Title',
-      brief: '',
-      description: '',
-      cover_image_url: '',
-      rating: 0,
-      rating_count: 0,
       external_resources: [],
     },
   };

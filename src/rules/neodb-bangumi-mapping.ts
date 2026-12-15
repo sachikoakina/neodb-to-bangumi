@@ -1,8 +1,7 @@
 /**
  * NeoDB → Bangumi 字段映射 —— 全部纯函数，可离线断言。
  *
- * 状态映射是 Bangumi → NeoDB（原项目链路④）的反向；评分同为 0–10 分制，
- * 直接透传，无需换算。
+ * 状态映射与 Bangumi → NeoDB 的方向相反；评分同为 0–10 分制，直接透传，无需换算。
  */
 import type { BangumiCollectionType, BangumiSubjectType } from '../types';
 
@@ -27,7 +26,7 @@ export type StatusGuard = 'off' | 'no-downgrade';
  *
  * NeoDB 没有「搁置」（4）的概念，无法表达该意图，因此目标为 4 时不覆盖。
  */
-export const NEODB_SHELF_TO_BANGUMI_TYPE: Record<string, BangumiCollectionType> = {
+const NEODB_SHELF_TO_BANGUMI_TYPE: Record<string, BangumiCollectionType> = {
   wishlist: 1,
   progress: 3,
   complete: 2,

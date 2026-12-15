@@ -16,7 +16,7 @@
 1. **搁置保护**（始终开启）：NeoDB 没有「搁置」概念，无法表达该意图；目标为 `4` 时不覆盖，记 skipped。
 2. **`SYNC_STATUS_GUARD=no-downgrade`**：只固定状态字段——Bangumi 现有「看过」（2）不被想看/在看降级，评分/短评/隐私仍按各自开关合并，不会整条跳过。
 3. **未知 shelf_type**：失败在关闭一侧，记 skipped 并告警。
-4. **目标认领**：同一 Bangumi `subject` 被多条 NeoDB 标记命中时，只让最强认领者写入。排序：外链（link）> 标题（title）；`complete` > `progress`/`wishlist` > `dropped`；仍相同取较小 NeoDB uuid。落败者记 `skipped` 并进入待核对名单（`duplicate-target`），不读收藏、不写目标。
+4. **目标认领**：同一 Bangumi `subject` 被多条 NeoDB 标记命中时，只让最强认领者写入。排序：外链（link）> ISBN 命中（isbn）> 标题（title）；`complete` > `progress`/`wishlist` > `dropped`；仍相同取较小 NeoDB uuid。落败者记 `skipped` 并进入待核对名单（`duplicate-target`），不读收藏、不写目标。
 
 ## 字段映射
 
